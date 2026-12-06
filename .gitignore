@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.env
+*.db
+*.db-journal
+uploads/*
+!uploads/.gitkeep
+next-env.d.ts
+tsconfig.tsbuildinfo
+.DS_Store
+
+test.db
+test-results
+playwright-report
