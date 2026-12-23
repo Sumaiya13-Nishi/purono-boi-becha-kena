@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purono Boi Becha-Kena</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>পুরনো বই বেচা-কেনা</h1>
+  <p>Buy and sell used books. (Demo: books are saved only in this browser.)</p>
+
+  <h2>Sell a book</h2>
+  <form id="form">
+    <input id="title" placeholder="Book title" required>
+    <input id="author" placeholder="Author" required>
+    <input id="price" type="number" min="0" placeholder="Price (Tk)" required>
+    <input id="district" placeholder="District" required>
+    <input id="phone" type="tel" placeholder="Phone number" required>
+    <button>Add book</button>
+  </form>
+
+  <h2>Books</h2>
+  <input id="search" placeholder="Search by title, author or district">
+  <div id="list"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+body {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+  font-family: Arial, sans-serif;
+  background: #fff5ee;
+  color: #4a3328;
+}
+
+input, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  margin-bottom: 8px;
+  border: 1px solid #b08968;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+button {
+  background: #4a3328;
+  color: white;
+  cursor: pointer;
+}
+
+.book {
+  background: white;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+}
