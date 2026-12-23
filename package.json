@@ -11,10 +11,12 @@
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/db/seed.ts",
     "setup": "drizzle-kit push && tsx src/db/seed.ts",
-    "test": "playwright test"
+    "test": "playwright test",
+    "vercel-build": "drizzle-kit push && next build"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
+    "@vercel/blob": "^3.0.1",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.0",

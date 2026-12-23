@@ -48,13 +48,13 @@ Both build from your GitHub repo and can attach a persistent disk or volume (a p
 5. Set the port to 3000 if the platform asks, deploy, and open the generated URL.
 6. Add your custom domain in the service settings; HTTPS is automatic.
 
-## Option C: Vercel (free, serverless) needs two code changes
+## Option C: Vercel (free, serverless)
 
-Vercel has no persistent disk, so:
+1. Create a free [Turso](https://turso.tech) database and copy its URL and an auth token.
+2. Import this repository in Vercel and set `DATABASE_URL`, `DATABASE_AUTH_TOKEN` and `AUTH_SECRET`, then deploy. The `vercel-build` script creates the tables.
+3. In the project's Storage tab, create a **public** Blob store, connect it, and redeploy. Photos are then saved there.
 
-1. **Database:** create a free [Turso](https://turso.tech) database, then set `DATABASE_URL=libsql://<db>.turso.io` and `DATABASE_AUTH_TOKEN`. Create the tables once from your computer with those variables set: `npx drizzle-kit push`.
-2. **Photos:** replace `saveImages` and `deleteImage` in `src/lib/storage.ts` with uploads to Cloudinary, Supabase Storage or S3 that return public URLs. Nothing else in the app changes, because listings only store the URLs.
-3. Also move the in-memory rate limiter (`src/lib/rate-limit.ts`) to Redis/Upstash, since serverless instances don't share memory.
+The rate limiter is in memory, so limits are not shared between serverless instances. Use Redis or Upstash before real users rely on it. Keep the photos of one listing under about 4 MB in total.
 
 ## After you deploy
 

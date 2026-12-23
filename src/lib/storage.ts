@@ -1,14 +1,16 @@
 import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
 import { randomUUID } from "crypto";
+import { del, put } from "@vercel/blob";
 
 /**
  * Local-disk image storage. Files live in ./uploads (outside /public so they are
  * served at runtime through the /uploads/[file] route handler).
  *
- * To deploy on a serverless host (Vercel), replace saveImages/deleteImage with
- * an S3 / Cloudinary / Supabase Storage implementation. Nothing else changes.
+ * On Vercel, whose disk is not kept, photos go to Vercel Blob instead. That
+ * happens when a Blob store is connected to the project.
  */
+const useBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 export const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 export const MAX_IMAGES = 4;
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -31,7 +33,7 @@ export async function saveImages(
   if (real.length > MAX_IMAGES) {
     return { urls: [], error: `You can upload at most ${MAX_IMAGES} photos.` };
   }
-  await mkdir(UPLOAD_DIR, { recursive: true });
+  if (!useBlob()) await mkdir(UPLOAD_DIR, { recursive: true });
   const urls: string[] = [];
   for (const file of real) {
     if (file.size > MAX_BYTES) {
@@ -44,8 +46,13 @@ export async function saveImages(
       return { urls: [], error: `${file.name} is not a JPEG, PNG or WebP image.` };
     }
     const name = `${randomUUID()}.${ext}`;
-    await writeFile(path.join(UPLOAD_DIR, name), buf);
-    urls.push(`/uploads/${name}`);
+    if (useBlob()) {
+      const blob = await put(`uploads/${name}`, buf, { access: "public" });
+      urls.push(blob.url);
+    } else {
+      await writeFile(path.join(UPLOAD_DIR, name), buf);
+      urls.push(`/uploads/${name}`);
+    }
   }
   return { urls };
 }
@@ -53,6 +60,10 @@ export async function saveImages(
 export async function deleteImage(url: string) {
   const name = path.basename(url);
   if (!UPLOAD_NAME_RE.test(name)) return;
+  if (url.startsWith("https://")) {
+    await del(url).catch(() => {});
+    return;
+  }
   await unlink(path.join(UPLOAD_DIR, name)).catch(() => {});
 }
 
